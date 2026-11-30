@@ -1,0 +1,30 @@
+{
+    "no_drift": {
+        "AUC": 0.5047307777777778,
+        "AUC_Baseline": 0.5003444444444445,
+        "AUC_Retention": 100.8766627434434,
+        "Error_Mean_Normal": 1.3774830102920532,
+        "Error_Std_Normal": 0.43856728076934814
+    },
+    "gain_drift": {
+        "AUC": 0.49759527777777773,
+        "AUC_Baseline": 0.4977451666666666,
+        "AUC_Retention": 99.96988642001435,
+        "Error_Mean_Normal": 1.385715126991272,
+        "Error_Std_Normal": 0.4438253343105316
+    },
+    "noise_growth": {
+        "AUC": 0.4991311111111111,
+        "AUC_Baseline": 0.5154108333333334,
+        "AUC_Retention": 96.84140860661856,
+        "Error_Mean_Normal": 1.390022873878479,
+        "Error_Std_Normal": 0.4423506557941437
+    },
+    "mixed_drift": {
+        "AUC": 0.5034590555555556,
+        "AUC_Baseline": 0.5115947777777778,
+        "AUC_Retention": 98.40973313731592,
+        "Error_Mean_Normal": 1.3944385051727295,
+        "Error_Std_Normal": 0.43823209404945374
+    }
+}

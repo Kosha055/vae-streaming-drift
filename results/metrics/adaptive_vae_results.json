@@ -1,0 +1,22 @@
+{
+    "no_drift": {
+        "AUC_Static": 0.5382818641212802,
+        "AUC_Adaptive": 0.5046827624929814,
+        "Retention": 93.75808403221093
+    },
+    "gain_drift": {
+        "AUC_Static": 0.4972318921953959,
+        "AUC_Adaptive": 0.48621560920831,
+        "Retention": 97.7844777939632
+    },
+    "noise_growth": {
+        "AUC_Static": 0.5032734418865805,
+        "AUC_Adaptive": 0.5145143177989894,
+        "Retention": 102.23355237468346
+    },
+    "mixed_drift": {
+        "AUC_Static": 0.5174677147669848,
+        "AUC_Adaptive": 0.5220550252667041,
+        "Retention": 100.88649211705602
+    }
+}
