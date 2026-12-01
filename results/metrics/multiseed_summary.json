@@ -1,0 +1,65 @@
+{
+  "IsolationForest_Clean_AUC": "0.9949 \u00b1 0.0028",
+  "Table_IV_Baseline": {
+    "ROC_AUC": "0.9921 \u00b1 0.0045",
+    "PR_AUC": "0.9612 \u00b1 0.0278",
+    "F1": "0.9030 \u00b1 0.0381",
+    "Accuracy": "0.9806 \u00b1 0.0077",
+    "FPR": "0.0110 \u00b1 0.0055",
+    "TPR": "0.9047 \u00b1 0.0426",
+    "Mean_Error_Normal": "0.4517 \u00b1 0.0117",
+    "Mean_Error_Anomaly": "2.1230 \u00b1 0.3988"
+  },
+  "No_Drift_Adaptive_Control": {
+    "ROC_AUC": "0.9921 \u00b1 0.0045",
+    "FPR": "0.0103 \u00b1 0.0052"
+  },
+  "Table_VI_VII_Drift_Comparison": {
+    "Gain_Static_AUC": "0.9932 \u00b1 0.0044",
+    "Gain_Adapt_AUC": "0.9932 \u00b1 0.0044",
+    "Gain_Static_FPR": "0.0173 \u00b1 0.0070",
+    "Gain_Adapt_FPR": "0.0149 \u00b1 0.0062",
+    "Noise_Static_AUC": "0.9882 \u00b1 0.0065",
+    "Noise_Adapt_AUC": "0.9882 \u00b1 0.0065",
+    "Noise_Static_FPR": "0.0255 \u00b1 0.0090",
+    "Noise_Adapt_FPR": "0.0209 \u00b1 0.0077",
+    "Mixed_Static_AUC": "0.9892 \u00b1 0.0062",
+    "Mixed_Adapt_AUC": "0.9892 \u00b1 0.0062",
+    "Mixed_Static_FPR": "0.0342 \u00b1 0.0107",
+    "Mixed_Adapt_FPR": "0.0259 \u00b1 0.0096",
+    "Wilcoxon_p_Mixed_AUC": 0.4574576235554506,
+    "Wilcoxon_p_Mixed_FPR": 1.862645149230957e-09
+  },
+  "Table_VIII_Ablation_Mixed": {
+    "No_Adapt": {
+      "AUC": "0.9892 \u00b1 0.0062",
+      "FPR": "0.0342 \u00b1 0.0107",
+      "TPR": "0.9336 \u00b1 0.0293",
+      "FlagRate": "0.1241 \u00b1 0.0092"
+    },
+    "Threshold_Only": {
+      "AUC": "0.9892 \u00b1 0.0062",
+      "FPR": "0.0259 \u00b1 0.0096",
+      "TPR": "0.9229 \u00b1 0.0283",
+      "FlagRate": "0.1156 \u00b1 0.0070"
+    },
+    "VAE_Only": {
+      "AUC": "0.9892 \u00b1 0.0062",
+      "FPR": "0.0341 \u00b1 0.0107",
+      "TPR": "0.9336 \u00b1 0.0293",
+      "FlagRate": "0.1240 \u00b1 0.0093"
+    },
+    "Combined": {
+      "AUC": "0.9892 \u00b1 0.0062",
+      "FPR": "0.0259 \u00b1 0.0096",
+      "TPR": "0.9229 \u00b1 0.0283",
+      "FlagRate": "0.1156 \u00b1 0.0070"
+    }
+  },
+  "Table_IX_Validation_LR_Sweep": {
+    "1e-06": "0.9908 \u00b1 0.0056",
+    "1e-05": "0.9908 \u00b1 0.0056",
+    "0.0001": "0.9908 \u00b1 0.0056",
+    "0.001": "0.9908 \u00b1 0.0056"
+  }
+}

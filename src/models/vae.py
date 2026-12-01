@@ -3,63 +3,45 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 class VAE(nn.Module):
-    """Variational Autoencoder for anomaly detection"""
+    """Variational Autoencoder for anomaly detection with deterministic inference scoring."""
     
     def __init__(self, input_dim=6, latent_dim=8, hidden_dim=16):
         super(VAE, self).__init__()
-        
-        # Encoder
         self.fc1 = nn.Linear(input_dim, hidden_dim)
         self.fc_mu = nn.Linear(hidden_dim, latent_dim)
         self.fc_logvar = nn.Linear(hidden_dim, latent_dim)
         
-        # Decoder
         self.fc3 = nn.Linear(latent_dim, hidden_dim)
         self.fc4 = nn.Linear(hidden_dim, input_dim)
-        
         self.latent_dim = latent_dim
         
     def encode(self, x):
-        """Encode input to latent space"""
         h = F.relu(self.fc1(x))
-        mu = self.fc_mu(h)
-        logvar = self.fc_logvar(h)
-        return mu, logvar
+        return self.fc_mu(h), self.fc_logvar(h)
     
     def reparameterize(self, mu, logvar):
-        """Reparameterization trick for sampling"""
         std = torch.exp(0.5 * logvar)
         eps = torch.randn_like(std)
-        z = mu + eps * std
-        return z
+        return mu + eps * std
     
     def decode(self, z):
-        """Decode latent vector to reconstruction"""
         h = F.relu(self.fc3(z))
-        x_recon = self.fc4(h)
-        return x_recon
+        return self.fc4(h)
     
-    def forward(self, x):
-        """Full VAE forward pass"""
+    def forward(self, x, deterministic=False):
         mu, logvar = self.encode(x)
-        z = self.reparameterize(mu, logvar)
+        z = mu if deterministic else self.reparameterize(mu, logvar)
         x_recon = self.decode(z)
         return x_recon, mu, logvar, z
     
-    def loss_function(self, x_recon, x, mu, logvar):
-        """ELBO loss = Reconstruction + KL Divergence"""
-        # Reconstruction loss
+    def loss_function(self, x_recon, x, mu, logvar, beta_kl=0.5):
         recon_loss = F.mse_loss(x_recon, x, reduction='mean')
-        
-        # KL Divergence
         kl_loss = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
-        
-        return recon_loss + kl_loss, recon_loss, kl_loss
+        return recon_loss + beta_kl * kl_loss, recon_loss, kl_loss
     
     def anomaly_score(self, x):
-        """Compute reconstruction error for anomaly detection"""
+        """Deterministic L2 reconstruction error using encoder mean mu(x)."""
         with torch.no_grad():
-            x_recon, _, _, _ = self.forward(x)
-            # L2 reconstruction error
-            error = torch.norm(x - x_recon, dim=1)
+            x_recon, _, _, _ = self.forward(x, deterministic=True)
+            error = torch.norm(x - x_recon, p=2, dim=1)
         return error
