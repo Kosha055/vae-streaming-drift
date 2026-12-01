@@ -1,0 +1,13 @@
+{
+  "python": "3.10.20",
+  "os": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "processor": "CPU",
+  "torch": "2.0.1+cu117",
+  "numpy": "1.24.3",
+  "train_config": {
+    "epochs": 80,
+    "batch_size": 512,
+    "lr": 0.003,
+    "beta_kl": 0.5
+  }
+}
