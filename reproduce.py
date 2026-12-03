@@ -24,6 +24,18 @@ from baselines import run_periodic_retrain, run_adwin_retrain, run_memstream
 
 os.makedirs("results/metrics", exist_ok=True)
 os.makedirs("results/plots", exist_ok=True)
+import numpy as np
+from scipy.stats import wilcoxon
+
+def paired_wilcoxon(a, b):
+    """Two-sided paired Wilcoxon test that keeps zero differences (Pratt method)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = a - b
+    if np.all(d == 0):
+        return 1.0, "all differences zero"
+    res = wilcoxon(a, b, zero_method="pratt", alternative="two-sided")
+    note = "exact" if (d.size <= 50 and np.all(d != 0)) else "normal approximation"
+    return float(res.pvalue), note
 
 
 def save_environment_info():
@@ -145,7 +157,7 @@ def run_reproduce(n_seeds=30):
     # Holm-Bonferroni corrected Wilcoxon tests across all drift scenarios
     drift_scs = ["gain_drift", "noise_growth", "mixed_drift", "abrupt", "recurring"]
     raw_p_fpr = [
-        float(wilcoxon([r["fpr"] for r in adapt_res[sc]], [r["fpr"] for r in static_res[sc]]).pvalue)
+        float(paired_wilcoxon([r["fpr"] for r in adapt_res[sc]], [r["fpr"] for r in static_res[sc]]).pvalue)
         for sc in drift_scs
     ]
     _, holm_p_fpr, _, _ = multipletests(raw_p_fpr, method="holm")

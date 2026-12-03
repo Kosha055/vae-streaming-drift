@@ -5,7 +5,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from sklearn.metrics import roc_auc_score, average_precision_score, f1_score, accuracy_score, roc_curve
-
+from vae import VAE
 torch.set_num_threads(1)
 
 TRAIN_CONFIG = {
@@ -14,40 +14,6 @@ TRAIN_CONFIG = {
     "lr": 3e-3,
     "beta_kl": 0.5,
 }
-
-class VAE(nn.Module):
-    def __init__(self, input_dim=6, latent_dim=8, hidden_dim=16):
-        super().__init__()
-        self.fc1 = nn.Linear(input_dim, hidden_dim)
-        self.fc_mu = nn.Linear(hidden_dim, latent_dim)
-        self.fc_logvar = nn.Linear(hidden_dim, latent_dim)
-        self.fc3 = nn.Linear(latent_dim, hidden_dim)
-        self.fc4 = nn.Linear(hidden_dim, input_dim)
-
-    def encode(self, x):
-        h = F.relu(self.fc1(x))
-        return self.fc_mu(h), self.fc_logvar(h)
-
-    def reparameterize(self, mu, logvar):
-        return mu + torch.randn_like(mu) * torch.exp(0.5 * logvar)
-
-    def decode(self, z):
-        return self.fc4(F.relu(self.fc3(z)))
-
-    def forward(self, x, deterministic=False):
-        mu, logvar = self.encode(x)
-        z = mu if deterministic else self.reparameterize(mu, logvar)
-        return self.decode(z), mu, logvar, z
-
-    def loss_function(self, x_recon, x, mu, logvar, beta_kl=0.5):
-        recon_loss = F.mse_loss(x_recon, x, reduction="mean")
-        kl_loss = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
-        return recon_loss + beta_kl * kl_loss
-
-    @torch.no_grad()
-    def anomaly_score(self, x):
-        x_recon, _, _, _ = self.forward(x, deterministic=True)
-        return torch.norm(x - x_recon, p=2, dim=1)
 
 
 def train_vae(X_train_scaled, seed=42, epochs=None, batch_size=None, lr=None):
@@ -67,8 +33,9 @@ def train_vae(X_train_scaled, seed=42, epochs=None, batch_size=None, lr=None):
         perm = torch.randperm(n_samples)
         for i in range(0, n_samples, batch_size):
             bx = X_tensor[perm[i:i+batch_size]]
-            x_recon, mu, logvar, _ = model(bx, deterministic=False)
-            loss = model.loss_function(x_recon, bx, mu, logvar, beta_kl=TRAIN_CONFIG["beta_kl"])
+            x_recon, mu, logvar, _ = model(bx)
+            loss = model.loss_function(x_recon, bx, mu, logvar,
+                                       beta_kl=TRAIN_CONFIG["beta_kl"])
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -123,8 +90,9 @@ def evaluate_stream(base_model, X_stream_scaled, y_stream, tau_0,
                 else:
                     train_t = bx_t
                 model.train()
-                x_recon, mu, logvar, _ = model(train_t, deterministic=False)
-                loss = model.loss_function(x_recon, train_t, mu, logvar)
+                x_recon, mu, logvar, _ = model(train_t)
+                loss = model.loss_function(x_recon, train_t, mu, logvar,
+                           beta_kl=TRAIN_CONFIG["beta_kl"])
                 optimizer.zero_grad()
                 loss.backward()
                 optimizer.step()

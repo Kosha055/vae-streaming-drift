@@ -35,9 +35,11 @@ class VAE(nn.Module):
         return x_recon, mu, logvar, z
     
     def loss_function(self, x_recon, x, mu, logvar, beta_kl=0.5):
-        recon_loss = F.mse_loss(x_recon, x, reduction='mean')
-        kl_loss = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
-        return recon_loss + beta_kl * kl_loss, recon_loss, kl_loss
+        recon = F.mse_loss(x_recon, x, reduction="mean")
+        kl = -0.5 * torch.mean(1 + logvar - mu.pow(2) - logvar.exp())
+        self.last_recon = recon.detach()
+        self.last_kl = kl.detach()
+        return recon + beta_kl * kl
     
     def anomaly_score(self, x):
         """Deterministic L2 reconstruction error using encoder mean mu(x)."""
